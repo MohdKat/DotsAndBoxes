@@ -3,8 +3,9 @@
 #include "display.h"
 #include "input.h"
 #include "game.h"
+#include "bot.h"
 
-void run_game(void)
+void run_game(int play_against_bot, char bot_player)
 {
     Board *b = board_create();
 
@@ -27,7 +28,17 @@ void run_game(void)
 
     //Game ends iff board is full
     while (!board_is_full(b)) {
-        Move m = get_move(b, current_player);
+        Move m;
+
+    if (play_against_bot && current_player == bot_player) {
+    printf("\nBot is thinking...\n");
+    m = get_bot_move(b);
+
+    printf("Bot's move: %d %d %d %d\n",
+           m.r1, m.c1, m.r2, m.c2);
+} else {
+    m = get_move(b, current_player);
+}
         //Exiting the game
         if (m.r1 == -1) {
             printf("\nInput ended. Exiting game.\n");
