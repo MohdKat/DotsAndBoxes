@@ -1,0 +1,13 @@
++break __assert_fail
+Breakpoint 1 at 0x1100
++run
+Starting program: /home/mohdkat/projects/DotsAndBoxes/build/debug_chains 
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[Inferior 1 (process 20064) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   <MULTIPLE>         
+1.1                         y   0x00007ffff7c3b4d0 in __assert_fail at ./assert/assert.c:104
+1.2                         y   0x00007ffff7fe2360 in __GI___assert_fail at ./elf/dl-minimal.c:182
++set logging enabled off

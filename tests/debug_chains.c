@@ -115,7 +115,69 @@ static Board *edge_box(void)
     return b;
 }
 
-/* (step 4: paste random_positions here) */
+/* Step 4: plays the 49 lines of 2000 games in a random order and checks every position
+ * on the way with assert(). rand() is only used here, to make test positions. */
+static void random_positions(void)
+{
+    long positions = 0;
+
+    srand(241);
+    for (int g = 0; g < 2000; g++) {
+        Board *b = board_create();
+        Move all[2 * DOT_ROWS * DOT_COLS];
+        int n = 0;
+        for (int r = 0; r < DOT_ROWS; r++) {
+            for (int c = 0; c < BOX_COLS; c++) {
+                Move m = { r, c, r, c + 1 };
+                all[n++] = m;
+            }
+        }
+        for (int r = 0; r < BOX_ROWS; r++) {
+            for (int c = 0; c < DOT_COLS; c++) {
+                Move m = { r, c, r + 1, c };
+                all[n++] = m;
+            }
+        }
+        for (int i = n - 1; i > 0; i--) {                /* shuffle the 49 lines */
+            int j = rand() % (i + 1);
+            Move t = all[i];
+            all[i] = all[j];
+            all[j] = t;
+        }
+
+        for (int i = 0; i < n; i++) {
+            ChainMap map;
+            int count[MAX_COMPONENTS] = { 0 };
+            board_apply_move(b, all[i], 'X');
+            chains_build(b, &map);
+            positions++;
+
+            for (int r = 0; r < BOX_ROWS; r++) {
+                for (int c = 0; c < BOX_COLS; c++) {
+                    int s = b->sides[r][c];
+                    int id = map.comp_of[r][c];
+                    /* Boxes with 2 or 3 sides are labelled, every other box is not */
+                    assert((s == 2 || s == 3) == (id != NO_COMPONENT));
+                    if (id != NO_COMPONENT) {
+                        count[id]++;
+                    }
+                }
+            }
+            for (int k = 0; k < map.count; k++) {
+                const Component *x = &map.comps[k];
+                /* Its size is the number of boxes labelled with it */
+                assert(count[k] == x->size);
+                /* An unopened loop is even and at least 4 long (Allcock 2021, sec. 2) */
+                assert(!(x->type == COMP_LOOP && x->takeable == 0 && (x->size < 4 || x->size % 2)));
+                /* Its opening line and keep-control line are real, undrawn lines */
+                assert(x->takeable > 0 || board_is_valid_move(b, x->open_move));
+                assert(!x->can_keep || board_is_valid_move(b, x->keep_move));
+            }
+        }
+        board_destroy(b);
+    }
+    printf("debug_chains: %ld random positions, every assert held\n", positions);
+}
 
 int main(void)
 {
@@ -128,7 +190,7 @@ int main(void)
     run("domino", domino());
     run("lone takeable box", lone_box());
     run("single box on the edge", edge_box());
-    // random_positions();   /* step 4: delete the // at the start of this line */
+    random_positions();   /* step 4: delete the // at the start of this line */
 
     printf("debug_chains: all boards built\n");
     return 0;

@@ -1,0 +1,31 @@
++break __assert_fail
+Breakpoint 1 at 0x1100
++run
+Starting program: /home/mohdkat/projects/DotsAndBoxes/build/debug_chains_bug 
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1.1, __assert_fail (assertion=0x555555557028 "(s == 2 || s == 3) == (id != NO_COMPONENT)", file=0x555555557010 "tests/debug_chains.c", line=160, function=0x555555557230 <__PRETTY_FUNCTION__.0> "random_positions") at ./assert/assert.c:104
+warning: 104	./assert/assert.c: No such file or directory
++bt
+#0  __assert_fail (assertion=0x555555557028 "(s == 2 || s == 3) == (id != NO_COMPONENT)", file=0x555555557010 "tests/debug_chains.c", line=160, function=0x555555557230 <__PRETTY_FUNCTION__.0> "random_positions") at ./assert/assert.c:104
+#1  0x0000555555556bf1 in random_positions () at tests/debug_chains.c:160
+#2  0x0000555555556f40 in main () at tests/debug_chains.c:193
++up
+#1  0x0000555555556bf1 in random_positions () at tests/debug_chains.c:160
+160	                    assert((s == 2 || s == 3) == (id != NO_COMPONENT));
++print g
+$1 = 0
++print i
+$2 = 6
++print r
+$3 = 0
++print c
+$4 = 4
++print s
+$5 = 3
++print id
+$6 = -1
++kill
+[Inferior 1 (process 21613) killed]
++set logging enabled off
