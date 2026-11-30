@@ -59,17 +59,39 @@ static int in_component(const Board *b, Cell x)
 }
 
 /* What we know about the component made of box[0..len-1].
- * Step 1: only its size. Steps 2 and 3 replace this whole function. */
+ * Step 2: its size, how many of its boxes can be taken now, and its type.
+ * Step 3 replaces this whole function again to add the lines. */
 static Component describe(const Board *b, const Cell box[], int len)
 {
     Move none = { -1, -1, -1, -1 };
     Component comp;
-    (void)b;
-    (void)box;
+    int ends = 0;                   /* undrawn sides that lead out of the component */
 
     comp.size = len;
-    comp.type = COMP_SHORT_CHAIN;
     comp.takeable = 0;
+    for (int i = 0; i < len; i++) {
+        Move lines[4];
+        Cell across[4];
+        int k = box_exits(b, box[i], lines, across);
+        if (k == 1) {                               /* 3 sides drawn: can be taken now */
+            comp.takeable++;
+        }
+        for (int j = 0; j < k; j++) {
+            if (!in_component(b, across[j])) {
+                ends++;                             /* leads to the edge or a 0/1-side box */
+            }
+        }
+    }
+
+    /* A loop has no ends; an opened loop can be taken from both ends (Allcock 2021, sec. 2) */
+    if ((comp.takeable == 0 && ends == 0) || (comp.takeable == 2 && len >= 4)) {
+        comp.type = COMP_LOOP;
+    } else if (len >= 3) {
+        comp.type = COMP_LONG_CHAIN;
+    } else {
+        comp.type = COMP_SHORT_CHAIN;
+    }
+
     comp.open_move = none;
     comp.can_keep = 0;
     comp.keep_move = none;
