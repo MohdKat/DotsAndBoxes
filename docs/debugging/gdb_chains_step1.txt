@@ -1,0 +1,63 @@
++break inspect
+Breakpoint 1 at 0x1e00: file tests/debug_chains.c, line 19.
++run
+Starting program: /home/mohdkat/projects/DotsAndBoxes/build/debug_chains 
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.ubuntu.com>
+Debuginfod has been enabled.
+To make this setting permanent, add 'set debuginfod enabled on' to .gdbinit.
+Downloading separate debug info for system-supplied DSO at 0x7ffff7fc3000
+[###                                                                                                                  ][ ###                                                                                                                 ][  ###                                                                                                                ][   ###                                                                                                               ][    ###                                                                                                              ][     ###                                                                                                             ][      ###                                                                                                            ][       ###                                                                                                           ]                                                                                                                         [Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inspect (name=0x555555557010 "empty board", map=0x7fffffffd430) at tests/debug_chains.c:19
+19	}
++print map->comp_of
+$1 = {{-1, -1, -1, -1, -1}, {-1, -1, -1, -1, -1}, {-1, -1, -1, -1, -1}, {-1, -1, -1, -1, -1}}
++continue
+Continuing.
+
+Breakpoint 1, inspect (name=0x55555555701c "A: every row a 5-chain", map=0x7fffffffd430) at tests/debug_chains.c:19
+19	}
++print map->comp_of
+$2 = {{0, 0, 0, 0, 0}, {1, 1, 1, 1, 1}, {2, 2, 2, 2, 2}, {3, 3, 3, 3, 3}}
++tbreak describe if len == 4
+Temporary breakpoint 2 at 0x5555555559a9: file src/chains.c, line 65.
++continue
+Continuing.
+
+Temporary breakpoint 2, describe (b=0x55555555a520, box=0x7fffffffd350, len=4) at src/chains.c:65
+65	    Move none = { -1, -1, -1, -1 };
++print len
+$3 = 4
++print *box@len
+$4 = {{r = 0, c = 0}, {r = 1, c = 0}, {r = 0, c = 1}, {r = 1, c = 1}}
++bt
+#0  describe (b=0x55555555a520, box=0x7fffffffd350, len=4) at src/chains.c:65
+#1  0x0000555555555d69 in chains_build (b=0x55555555a520, map=0x7fffffffd430) at src/chains.c:115
+#2  0x0000555555555ee2 in run (name=0x555555557033 "B: a 2x2 loop", b=0x55555555a520) at tests/debug_chains.c:39
+#3  0x0000555555556323 in main () at tests/debug_chains.c:124
++continue
+Continuing.
+
+Breakpoint 1, inspect (name=0x555555557033 "B: a 2x2 loop", map=0x7fffffffd430) at tests/debug_chains.c:19
+19	}
++print map->comp_of
+$5 = {{0, 0, -1, -1, -1}, {0, 0, -1, -1, -1}, {-1, -1, -1, -1, -1}, {-1, -1, -1, -1, -1}}
++continue
+Continuing.
+
+Breakpoint 1, inspect (name=0x555555557041 "C: a 2-chain and a 3-chain", map=0x7fffffffd430) at tests/debug_chains.c:19
+19	}
++print map->count
+$6 = 2
++print map->count_of
+There is no member named count_of.
++print map->comp_of
+$7 = {{-1, -1, -1, 0, 0}, {-1, -1, -1, -1, -1}, {-1, -1, -1, -1, -1}, {1, 1, 1, -1, -1}}
++delete
++continue
+Continuing.
+[Inferior 1 (process 7675) exited normally]
++set logging enabled off

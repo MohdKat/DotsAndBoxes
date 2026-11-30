@@ -41,3 +41,14 @@ clean:
 	rm -rf $(BUILD_DIR) $(TARGET)
 
 -include $(DEPS)
+
+# Chain map debugging (T07). STEP is the step number, e.g. make gdbchains STEP=1
+debugchains: | $(BUILD_DIR)
+	$(CC) $(CFLAGS) src/board.c src/chains.c tests/debug_chains.c -o $(BUILD_DIR)/debug_chains
+
+gdbchains: debugchains
+	gdb -q -batch -x tests/gdb/chains_step$(STEP).gdb ./$(BUILD_DIR)/debug_chains
+
+valgrindchains: debugchains
+	valgrind --leak-check=full --log-file=$(LOG_DIR)/valgrind_chains_step$(STEP).txt ./$(BUILD_DIR)/debug_chains
+	grep -E "All heap|ERROR SUMMARY" $(LOG_DIR)/valgrind_chains_step$(STEP).txt
