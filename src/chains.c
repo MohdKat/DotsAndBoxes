@@ -58,13 +58,37 @@ static int in_component(const Board *b, Cell x)
     return x.r >= 0 && (b->sides[x.r][x.c] == 2 || b->sides[x.r][x.c] == 3);
 }
 
-/* What we know about the component made of box[0..len-1].
- * Step 2: its size, how many of its boxes can be taken now, and its type.
- * Step 3 replaces this whole function again to add the lines. */
+static int same_cell(Cell a, Cell b)
+{
+    return a.r == b.r && a.c == b.c;
+}
+
+/* The undrawn line between two neighbouring boxes */
+static Move line_between(const Board *b, Cell from, Cell to)
+{
+    Move lines[4];
+    Cell across[4];
+    int k = box_exits(b, from, lines, across);
+    for (int i = 0; i < k; i++) {
+        if (same_cell(across[i], to)) {
+            return lines[i];
+        }
+    }
+    Move none = { -1, -1, -1, -1 };
+    return none;
+}
+
+
+
+/* What we know about the component made of box[0..len-1]: its size, how many of its
+ * boxes can be taken now, its type, and the lines the strategy needs (final version). */
 static Component describe(const Board *b, const Cell box[], int len)
 {
     Move none = { -1, -1, -1, -1 };
     Component comp;
+    Cell three = OUTSIDE;           /* a box with 3 sides (the takeable end, if any) */
+    Cell two[2] = { OUTSIDE, OUTSIDE };
+    int n_two = 0;                  /* the first two boxes with exactly 2 sides */
     int ends = 0;                   /* undrawn sides that lead out of the component */
 
     comp.size = len;
@@ -75,6 +99,9 @@ static Component describe(const Board *b, const Cell box[], int len)
         int k = box_exits(b, box[i], lines, across);
         if (k == 1) {                               /* 3 sides drawn: can be taken now */
             comp.takeable++;
+            three = box[i];
+        } else if (n_two < 2) {
+            two[n_two++] = box[i];
         }
         for (int j = 0; j < k; j++) {
             if (!in_component(b, across[j])) {
@@ -92,9 +119,40 @@ static Component describe(const Board *b, const Cell box[], int len)
         comp.type = COMP_SHORT_CHAIN;
     }
 
+    /* Unopened: open it with a line inside it. box[1] is always a neighbour of box[0]
+     * (the flood fill found it from box[0]). For a 2-chain that is the middle line, so the
+     * opponent can't decline the two boxes (Allcock 2021, sec. 2, Fig. 2). */
     comp.open_move = none;
+    if (comp.takeable == 0) {
+        if (len >= 2) {
+            comp.open_move = line_between(b, box[0], box[1]);
+        } else {
+            /* A single box: use its first side on the edge of the board, if it has one,
+             * so the line doesn't also add a side to a neighbouring box */
+            Move lines[4];
+            Cell across[4];
+            box_exits(b, box[0], lines, across);
+            int edge = (across[0].r < 0) ? 0 : (across[1].r < 0) ? 1 : 0;
+            comp.open_move = lines[edge];
+        }
+    }
+
+    /* Opened: the moment to keep control is 2 boxes left in a chain, or 4 in a loop.
+     * The keep-control line leaves them as dominoes for the opponent (Allcock 2021, sec. 2, Fig. 1). */
     comp.can_keep = 0;
     comp.keep_move = none;
+    if (comp.takeable == 1 && len == 2) {
+        /* [3 sides, 2 sides]: draw the 2-sided box's other undrawn side */
+        Move lines[4];
+        Cell across[4];
+        box_exits(b, two[0], lines, across);
+        comp.keep_move = same_cell(across[0], three) ? lines[1] : lines[0];
+        comp.can_keep = 1;
+    } else if (comp.takeable == 2 && len == 4) {
+        /* [3 sides, 2 sides, 2 sides, 3 sides]: draw the line between the two middle boxes */
+        comp.keep_move = line_between(b, two[0], two[1]);
+        comp.can_keep = 1;
+    }
     return comp;
 }
 
