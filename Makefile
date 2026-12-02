@@ -1,3 +1,4 @@
+
 CC        := gcc
 CFLAGS    := -std=c99 -Wall -Wextra -Wpedantic -g -Iinclude
 SRC_DIR   := src
@@ -8,9 +9,11 @@ TARGET    := dots_and_boxes
 SRCS := $(wildcard $(SRC_DIR)/*.c)
 OBJS := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS))
 DEPS := $(OBJS:.o=.d)
-TEST_SRCS := $(filter-out $(SRC_DIR)/main.c,$(SRCS)) tests/test_board.c
 
-.PHONY: all run test valgrind debug clean
+TEST_SRCS := $(filter-out $(SRC_DIR)/main.c,$(SRCS)) tests/test_board.c
+VALUE_TEST_SRCS := $(filter-out $(SRC_DIR)/main.c,$(SRCS)) tests/test_value.c
+
+.PHONY: all run test testvalue valgrind debug clean debugchains gdbchains valgrindchains
 
 all: $(TARGET)
 
@@ -29,6 +32,10 @@ run: $(TARGET)
 test: | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(TEST_SRCS) -o $(BUILD_DIR)/test_board
 	./$(BUILD_DIR)/test_board
+
+testvalue: | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(VALUE_TEST_SRCS) -o $(BUILD_DIR)/test_value
+	./$(BUILD_DIR)/test_value
 
 valgrind: $(TARGET)
 	mkdir -p $(LOG_DIR)
