@@ -61,19 +61,61 @@ int strategy_keep_control(CompType opened, const Component rest[], int n)
     return 0;
 }
 
-/* (step 2: paste unopened, strategy_endgame_move and strategy_should_decline here,
- *  replacing the two placeholders below) */
-
-Move strategy_endgame_move(const Board *b)
+/* The components nobody has opened yet (takeable == 0), copied into rest[] */
+static int unopened(const ChainMap *map, Component rest[])
 {
-    Move none = { -1, -1, -1, -1 };
-    (void)b;
-    return none;
+    int n = 0;
+    for (int i = 0; i < map->count; i++) {
+        if (map->comps[i].takeable == 0) {
+            rest[n++] = map->comps[i];
+        }
+    }
+    return n;
 }
 
+/* Rule 4 (T07): no box can be taken and every line gives boxes away, so open the
+ * component strategy_choose_open picks, with the line chains.c found for it */
+Move strategy_endgame_move(const Board *b)
+{
+    ChainMap map;
+    Component rest[MAX_COMPONENTS];
+    chains_build(b, &map);
+
+    int n = unopened(&map, rest);
+    int i = strategy_choose_open(rest, n);
+    if (i < 0) {
+        Move none = { -1, -1, -1, -1 };
+        return none;
+    }
+    return rest[i].open_move;
+}
+
+/* Rule 2 (T08): called by bot.c before it takes a box in the endgame. Returns 1 and sets
+ * *decline when the bot should keep control instead of taking the last boxes */
 int strategy_should_decline(const Board *b, Move *decline)
 {
-    (void)b;
-    (void)decline;
-    return 0;
+    ChainMap map;
+    Component rest[MAX_COMPONENTS];
+    chains_build(b, &map);
+
+    /* Find the one opened component. If more than one is open, take the boxes first. */
+    int opened = -1;
+    for (int i = 0; i < map.count; i++) {
+        if (map.comps[i].takeable > 0) {
+            if (opened >= 0) {
+                return 0;
+            }
+            opened = i;
+        }
+    }
+    if (opened < 0 || !map.comps[opened].can_keep) {
+        return 0;                       /* not at the moment to decide: keep taking */
+    }
+
+    int n = unopened(&map, rest);
+    if (!strategy_keep_control(map.comps[opened].type, rest, n)) {
+        return 0;
+    }
+    *decline = map.comps[opened].keep_move;
+    return 1;
 }
