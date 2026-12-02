@@ -11,9 +11,8 @@ OBJS := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS))
 DEPS := $(OBJS:.o=.d)
 
 TEST_SRCS := $(filter-out $(SRC_DIR)/main.c,$(SRCS)) tests/test_board.c
-VALUE_TEST_SRCS := $(filter-out $(SRC_DIR)/main.c,$(SRCS)) tests/test_value.c
 
-.PHONY: all run test testvalue valgrind debug clean debugchains gdbchains valgrindchains
+.PHONY: all run test valgrind debug clean debugchains valgrindchains
 
 all: $(TARGET)
 
@@ -33,10 +32,6 @@ test: | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(TEST_SRCS) -o $(BUILD_DIR)/test_board
 	./$(BUILD_DIR)/test_board
 
-testvalue: | $(BUILD_DIR)
-	$(CC) $(CFLAGS) $(VALUE_TEST_SRCS) -o $(BUILD_DIR)/test_value
-	./$(BUILD_DIR)/test_value
-
 valgrind: $(TARGET)
 	mkdir -p $(LOG_DIR)
 	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --log-file=$(LOG_DIR)/valgrind_$(or $(USER),$(shell whoami))_$(shell date +%Y%m%d_%H%M%S).log ./$(TARGET)
@@ -49,13 +44,14 @@ clean:
 
 -include $(DEPS)
 
-# Chain map debugging (T07). STEP is the step number, e.g. make gdbchains STEP=1
+# Chain map debugging (T07). STEP is the step number, e.g. make valgrindchains STEP=1
 debugchains: | $(BUILD_DIR)
 	$(CC) $(CFLAGS) src/board.c src/chains.c tests/debug_chains.c -o $(BUILD_DIR)/debug_chains
-
-gdbchains: debugchains
-	gdb -q -batch -x tests/gdb/chains_step$(STEP).gdb ./$(BUILD_DIR)/debug_chains
 
 valgrindchains: debugchains
 	valgrind --leak-check=full --log-file=$(LOG_DIR)/valgrind_chains_step$(STEP).txt ./$(BUILD_DIR)/debug_chains
 	grep -E "All heap|ERROR SUMMARY" $(LOG_DIR)/valgrind_chains_step$(STEP).txt
+
+# Strategy debugging (T06, T07, T08): run it under gdb and valgrind
+debugstrategy: | $(BUILD_DIR)
+	$(CC) $(CFLAGS) src/board.c src/chains.c src/strategy.c tests/debug_strategy.c -o $(BUILD_DIR)/debug_strategy

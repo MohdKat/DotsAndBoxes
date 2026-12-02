@@ -1,0 +1,64 @@
++break inspect_rule
+Breakpoint 1 at 0x258d: file tests/debug_strategy.c, line 20.
++run
+Starting program: /home/mohdkat/projects/DotsAndBoxes/build/debug_strategy 
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, inspect_rule (name=0x555555558010 "open, nothing to open (expect -1)", answer=-1) at tests/debug_strategy.c:20
+20	}
++continue
+Continuing.
+
+Breakpoint 1, inspect_rule (name=0x555555558038 "open [3-chain, 2-chain, 1-chain] (expect 2)", answer=2) at tests/debug_strategy.c:20
+20	}
++continue
+Continuing.
+
+Breakpoint 1, inspect_rule (name=0x555555558068 "open [2-chain, 2-chain] (expect 0)", answer=0) at tests/debug_strategy.c:20
+20	}
++continue
+Continuing.
+
+Breakpoint 1, inspect_rule (name=0x555555558090 "open [4-loop, 5-chain, 3-chain] (expect 2)", answer=2) at tests/debug_strategy.c:20
+20	}
++up
+#1  0x0000555555556a34 in rule_cases () at tests/debug_strategy.c:64
+64	    inspect_rule("open [4-loop, 5-chain, 3-chain] (expect 2)", strategy_choose_open(list, 3));
++print list[2]
+$1 = {size = 3, type = COMP_LONG_CHAIN, takeable = 0, open_move = {r1 = -1, c1 = -1, r2 = -1, c2 = -1}, can_keep = 0, keep_move = {r1 = -1, c1 = -1, r2 = -1, c2 = -1}}
++continue
+Continuing.
+
+Breakpoint 1, inspect_rule (name=0x5555555580c0 "open [4-chain, 6-loop, 4-loop] (expect 2)", answer=2) at tests/debug_strategy.c:20
+20	}
++continue
+Continuing.
+
+Breakpoint 1, inspect_rule (name=0x5555555580f0 "open [5-chain, 4-chain, 4-chain] (expect 1)", answer=1) at tests/debug_strategy.c:20
+20	}
++continue
+Continuing.
+
+Breakpoint 1, inspect_rule (name=0x555555558120 "keep, [3-chain, 4-chain] left (expect 1)", answer=1) at tests/debug_strategy.c:20
+20	}
++continue
+Continuing.
+
+Breakpoint 1, inspect_rule (name=0x555555558150 "keep, [8-loop] left (expect 1)", answer=1) at tests/debug_strategy.c:20
+20	}
++continue
+Continuing.
+
+Breakpoint 1, inspect_rule (name=0x555555558170 "keep, [3-chain, 6-loop, 2-chain] left (expect 0)", answer=0) at tests/debug_strategy.c:20
+20	}
++continue
+Continuing.
+
+Breakpoint 1, inspect_rule (name=0x5555555581a1 "keep, nothing left (expect 0)", answer=0) at tests/debug_strategy.c:20
+20	}
++delete
++continue
+Continuing.
+[Inferior 1 (process 18984) exited normally]
++set logging enabled off
