@@ -1,9 +1,12 @@
 
 #include <stdio.h>
+#include <ctype.h>
 #include "game.h"
 
-int main(void) {
+int main(void)
+{
     int choice;
+    char line[128];
 
     while (1) {
         printf("\n===== DOTS AND BOXES =====\n");
@@ -12,9 +15,14 @@ int main(void) {
         printf("0. Exit\n");
         printf("Choose an option: ");
 
-        if (scanf("%d", &choice) != 1) {
-            printf("\nInvalid input. Exiting...\n");
+        if (fgets(line, sizeof(line), stdin) == NULL) {
+            printf("\nGoodbye!\n");
             break;
+        }
+
+        if (sscanf(line, "%d", &choice) != 1) {
+            printf("Invalid input. Try again.\n");
+            continue;
         }
 
         if (choice == 0) {
@@ -22,10 +30,31 @@ int main(void) {
             break;
         }
         else if (choice == 1) {
-            run_game();
+            run_game(0, '\0');
         }
         else if (choice == 2) {
-            printf("Bot mode will be implemented next.\n");
+            char answer;
+
+            while (1) {
+                printf("Do you want to play first? (y/n): ");
+
+                if (fgets(line, sizeof(line), stdin) == NULL) {
+                    printf("\nGoodbye!\n");
+                    return 0;
+                }
+
+                if (sscanf(line, " %c", &answer) == 1) {
+                    answer = (char)tolower((unsigned char)answer);
+
+                    if (answer == 'y' || answer == 'n')
+                        break;
+                }
+
+                printf("Please enter y or n.\n");
+            }
+
+            char bot_player = (answer == 'y') ? 'B' : 'A';
+            run_game(1, bot_player);
         }
         else {
             printf("Invalid choice. Try again.\n");

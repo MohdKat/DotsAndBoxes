@@ -33,8 +33,17 @@ void display_board(const Board *b){
     }
 }
 
-void display_scores(int score_a, int score_b){
-    printf("Player A score: %d\n", score_a);
-    printf("Player B score: %d\n", score_b);
+void display_scores(int score_a, int score_b, int play_against_bot, char bot_player)
+{
+    if (play_against_bot && bot_player == 'A')
+        printf("Player A (bot) score: %d\n", score_a);
+    else
+        printf("Player A score: %d\n", score_a);
+
+    if (play_against_bot && bot_player == 'B')
+        printf("Player B (bot) score: %d\n", score_b);
+    else
+        printf("Player B score: %d\n", score_b);
+
     printf("********************************\n");
 }
