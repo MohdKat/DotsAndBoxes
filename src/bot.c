@@ -105,24 +105,31 @@ static Move find_move(const Board *b, int mode)
 
 Move get_bot_move(const Board *b)
 {
-    Move m;
+    Move take = find_move(b, 1);
+    Move safe = find_move(b, 2);
+    Move decline;
 
-    /* Rule 1: complete a box if possible. */
-    m = find_move(b, 1);
-    if (m.r1 != -1)
-        return m;
+    /* Rule 1: a box can be completed and a safe line is still left: take the box. */
+    if (take.r1 != -1 && safe.r1 != -1)
+        return take;
+
+    /* Rule 2: a box can be completed in the endgame: keep control if the strategy says so
+       (leave the last 2 boxes of a chain, or 4 of a loop), otherwise take the box. */
+    if (take.r1 != -1) {
+        if (strategy_should_decline(b, &decline) && board_is_valid_move(b, decline))
+            return decline;
+        return take;
+    }
 
     /* Rule 3: otherwise, choose the first safe line. */
-    m = find_move(b, 2);
-    if (m.r1 != -1)
-        return m;
+    if (safe.r1 != -1)
+        return safe;
 
-    /* Rule 4: ask the advanced strategy for an endgame move. */
-    m = strategy_endgame_move(b);
-
+    /* Rule 4: no safe line is left: open the component the strategy picks. */
+    Move m = strategy_endgame_move(b);
     if (board_is_valid_move(b, m))
         return m;
 
-    /* Temporary fallback until the advanced strategy is complete. */
+    /* Safety net: the first undrawn line (never needed when the strategy works). */
     return find_move(b, 0);
 }

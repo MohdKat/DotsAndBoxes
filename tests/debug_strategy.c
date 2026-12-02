@@ -188,13 +188,80 @@ static void board_cases(void)
     keep_case("keep on an opened loop, a 4-chain to come (expect 1, 1 1 1 2)", b);
 }
 
-/* (step 3: paste random_positions here) */
+
+static int same_move(Move a, Move b)
+{
+    return a.r1 == b.r1 && a.c1 == b.c1 && a.r2 == b.r2 && a.c2 == b.c2;
+}
+
+/* Step 3: plays the 49 lines of 2000 games in a random order and asks the strategy about
+ * every position on the way, checked with assert(). rand() is only used here, to make
+ * test positions; strategy.c never uses it. */
+static void random_positions(void)
+{
+    long positions = 0;
+
+    srand(241);
+    for (int g = 0; g < 2000; g++) {
+        Board *b = board_create();
+        Move all[2 * DOT_ROWS * DOT_COLS];
+        int n = 0;
+        for (int r = 0; r < DOT_ROWS; r++) {
+            for (int c = 0; c < BOX_COLS; c++) {
+                Move m = { r, c, r, c + 1 };
+                all[n++] = m;
+            }
+        }
+        for (int r = 0; r < BOX_ROWS; r++) {
+            for (int c = 0; c < DOT_COLS; c++) {
+                Move m = { r, c, r + 1, c };
+                all[n++] = m;
+            }
+        }
+        for (int i = n - 1; i > 0; i--) {                /* shuffle the 49 lines */
+            int j = rand() % (i + 1);
+            Move t = all[i];
+            all[i] = all[j];
+            all[j] = t;
+        }
+
+        for (int i = 0; i < n; i++) {
+            ChainMap map;
+            int to_open = 0;
+            board_apply_move(b, all[i], 'X');
+            chains_build(b, &map);
+            positions++;
+            for (int k = 0; k < map.count; k++) {
+                if (map.comps[k].takeable == 0) {
+                    to_open = 1;
+                }
+            }
+
+            Move m1 = strategy_endgame_move(b);
+            Move m2 = strategy_endgame_move(b);
+            /* When something is unopened, the opening move is a real, undrawn line */
+            assert(!to_open || board_is_valid_move(b, m1));
+            /* The same position always gets the same opening move (deterministic) */
+            assert(same_move(m1, m2));
+
+            Move d1 = { -1, -1, -1, -1 }, d2 = { -1, -1, -1, -1 };
+            int k1 = strategy_should_decline(b, &d1);
+            int k2 = strategy_should_decline(b, &d2);
+            /* A keep-control move is a real, undrawn line... */
+            assert(!k1 || board_is_valid_move(b, d1));
+            /* ...and the same position always gets the same answer */
+            assert(k1 == k2 && same_move(d1, d2));
+        }
+        board_destroy(b);
+    }
+    printf("debug_strategy: %ld random positions, every assert held\n", positions);
+}
 
 int main(void)
 {
     rule_cases();
     board_cases();
-    // random_positions();   /* step 3: delete the // at the start of this line */
+    random_positions();   /* step 3: delete the // at the start of this line */
 
     printf("debug_strategy: all cases run\n");
     return 0;

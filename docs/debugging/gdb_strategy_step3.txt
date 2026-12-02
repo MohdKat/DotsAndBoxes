@@ -1,0 +1,12 @@
++break __assert_fail
+Breakpoint 1 at 0x1100
++run
+Starting program: /home/mohdkat/projects/DotsAndBoxes/build/debug_strategy 
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[Inferior 1 (process 22345) exited normally]
++info breakpoints
+Num     Type           Disp Enb Address            What
+1       breakpoint     keep y   <MULTIPLE>         
+Quit
++set logging enabled off
