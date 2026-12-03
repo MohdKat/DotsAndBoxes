@@ -14,6 +14,7 @@ int main(void)
         printf("2. Play against bot\n");
         printf("0. Exit\n");
         printf("Choose an option: ");
+        fflush(stdout);
 
         if (fgets(line, sizeof(line), stdin) == NULL) {
             printf("\nGoodbye!\n");
@@ -37,6 +38,7 @@ int main(void)
 
             while (1) {
                 printf("Do you want to play first? (y/n): ");
+                fflush(stdout);
 
                 if (fgets(line, sizeof(line), stdin) == NULL) {
                     printf("\nGoodbye!\n");
