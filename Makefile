@@ -12,8 +12,9 @@ DEPS := $(OBJS:.o=.d)
 
 TEST_SRCS := $(filter-out $(SRC_DIR)/main.c,$(SRCS)) tests/test_board.c
 VALUE_TEST_SRCS := $(filter-out $(SRC_DIR)/main.c,$(SRCS)) tests/test_value.c
+BOT_TEST_SRCS := $(filter-out $(SRC_DIR)/main.c,$(SRCS)) tests/test_bot.c
 
-.PHONY: all run test testvalue valgrind debug clean debugchains gdbchains valgrindchains
+.PHONY: all run test testvalue testbot valgrind debug clean debugchains gdbchains valgrindchains
 
 all: $(TARGET)
 
@@ -36,6 +37,9 @@ test: | $(BUILD_DIR)
 testvalue: | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(VALUE_TEST_SRCS) -o $(BUILD_DIR)/test_value
 	./$(BUILD_DIR)/test_value
+
+testbot: | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(BOT_TEST_SRCS) -o $(BUILD_DIR)/test_bot
 
 valgrind: $(TARGET)
 	mkdir -p $(LOG_DIR)
