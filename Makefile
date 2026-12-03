@@ -55,3 +55,8 @@ valgrindchains: debugchains
 # Strategy debugging (T06, T07, T08): run it under gdb and valgrind
 debugstrategy: | $(BUILD_DIR)
 	$(CC) $(CFLAGS) src/board.c src/chains.c src/strategy.c tests/debug_strategy.c -o $(BUILD_DIR)/debug_strategy
+
+# Bot simulation (Martin): 1000 games against a random player
+testbot: | $(BUILD_DIR)
+	$(CC) $(CFLAGS) src/board.c src/bot.c src/chains.c src/strategy.c tests/test_bot.c -o $(BUILD_DIR)/test_bot
+	./$(BUILD_DIR)/test_bot

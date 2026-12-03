@@ -1,0 +1,33 @@
+1. Number of lines
+For a board with \(R\) rows and \(C\) columns:
+- Horizontal lines: \((R+1)C\)
+- Vertical lines: \(R(C+1)\)
+Total:
+\[
+L=(R+1)C+R(C+1)=2RC+R+C
+\]
+
+For our 4 × 5 board:
+\[
+L=2(4)(5)+4+5=\boxed{49}
+\]
+
+2. Cost of checking one line
+Each line can touch at most two boxes.
+
+Our bot uses the sides array to check the number of sides already drawn around those boxes. Each lookup takes constant time, \(O(1)\).
+
+board_is_valid_move() also uses a constant number of checks and array accesses, so it is \(O(1)\).
+
+Therefore, checking one line is O(1).
+3. Complexity per turn and per game
+The bot scans the available lines in a fixed order. In the worst case, it examines all \(L\) lines to find a suitable move.
+- Per turn: \(O(L)\)
+- Per game: at most \(L\) lines can be drawn, so the basic scanning strategy takes \(O(L^2)\).
+For our board, that means at most 49 moves, with at most 49 lines to examine per scan.
+Complexity table
+Operation	Complexity
+Count all lines	\(O(1)\)
+Check one line	\(O(1)\)
+Find a move (one scan)	\(O(L)\)
+Basic bot per game	\(O(L^2)\)
