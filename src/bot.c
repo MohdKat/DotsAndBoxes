@@ -2,7 +2,7 @@
 #include "bot.h"
 #include "strategy.h"
 
-/* Check whether drawing m completes a box. */
+/* Check whether a move completes at least one box. */
 static int completes_box(const Board *b, Move m)
 {
     if (m.r1 == m.r2) {
@@ -28,7 +28,7 @@ static int completes_box(const Board *b, Move m)
     return 0;
 }
 
-/* A safe line must not give any adjacent box its third side. */
+/* Check whether a move is safe. */
 static int is_safe(const Board *b, Move m)
 {
     if (m.r1 == m.r2) {
@@ -54,15 +54,14 @@ static int is_safe(const Board *b, Move m)
     return 1;
 }
 
-/* Find the first valid move matching the requested rule.
-   mode 1 = completes a box
-   mode 2 = safe move
-   mode 0 = any valid move */
+/* Find the first valid move matching a rule:
+   1 = completes a box
+   2 = safe move
+   0 = any valid move */
 static Move find_move(const Board *b, int mode)
 {
     Move m = {-1, -1, -1, -1};
 
-    /* Scan horizontal lines first. */
     for (int r = 0; r < DOT_ROWS; r++) {
         for (int c = 0; c < BOX_COLS; c++) {
             m = (Move){r, c, r, c + 1};
@@ -81,7 +80,6 @@ static Move find_move(const Board *b, int mode)
         }
     }
 
-    /* Then scan vertical lines. */
     for (int r = 0; r < BOX_ROWS; r++) {
         for (int c = 0; c < DOT_COLS; c++) {
             m = (Move){r, c, r + 1, c};
@@ -107,22 +105,30 @@ Move get_bot_move(const Board *b)
 {
     Move m;
 
-    /* Rule 1: complete a box if possible. */
+    /* Rule 1: Before taking a box, check whether to keep control. */
     m = find_move(b, 1);
-    if (m.r1 != -1)
-        return m;
 
-    /* Rule 3: otherwise, choose the first safe line. */
+    if (m.r1 != -1) {
+        Move decline;
+
+        if (strategy_should_decline(b, &decline))
+            return decline;
+
+        return m;
+    }
+
+    /* Rule 2: Choose the first safe move. */
     m = find_move(b, 2);
+
     if (m.r1 != -1)
         return m;
 
-    /* Rule 4: ask the advanced strategy for an endgame move. */
+    /* Rule 3: No safe moves remain. Open an endgame component. */
     m = strategy_endgame_move(b);
 
     if (board_is_valid_move(b, m))
         return m;
 
-    /* Temporary fallback until the advanced strategy is complete. */
+    /* Fallback: first available valid move. */
     return find_move(b, 0);
 }
